@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from functools import lru_cache
 from typing import Any
 
 from dotenv import load_dotenv
@@ -124,9 +125,9 @@ def build_dataset_context(payload: dict[str, Any], calculated: dict[str, Any]) -
 
 def _make_prompt(question: str, history: list[dict[str, Any]], context: dict[str, Any]) -> str:
     safe_history = []
-    for message in (history or [])[-8:]:
+    for message in (history or [])[-4:]:
         role = "User" if message.get("role") == "user" else "BizMind AI"
-        content = str(message.get("content") or "").strip()[:1200]
+        content = str(message.get("content") or "").strip()[:500]
         if content:
             safe_history.append(f"{role}: {content}")
 
@@ -146,7 +147,7 @@ Recent conversation:
 {chr(10).join(safe_history) if safe_history else "No prior conversation."}
 
 Current user question:
-{question[:2000]}
+{question[:1200]}
 
 Verified dataset context (aggregate-only; no raw rows):
 {json.dumps(context, ensure_ascii=False, default=str)}
@@ -154,18 +155,27 @@ Verified dataset context (aggregate-only; no raw rows):
 Answer the current question using the supplied information. If a Python calculation answer is present, preserve its numbers and meaning. If the question is broader, explain only what the aggregate context supports and state limitations."""
 
 
+@lru_cache(maxsize=4)
+def _client_for_key(api_key: str):
+    # Reuse the HTTP client across warm serverless invocations.
+    from google import genai
+    return genai.Client(api_key=api_key)
+
+
 def generate_gemini_answer(question: str, history: list[dict[str, Any]], context: dict[str, Any]) -> str:
     settings = gemini_settings()
     if not settings["configured"]:
         raise RuntimeError("Gemini is not configured. Add GEMINI_API_KEY and set BIZMIND_GEMINI_DATA_CONSENT=true in backend/.env.")
 
-    # Import lazily so the deterministic assistant keeps working without the SDK/key.
-    from google import genai
-
-    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"].strip())
+    api_key = os.environ["GEMINI_API_KEY"].strip()
+    client = _client_for_key(api_key)
     interaction = client.interactions.create(
         model=settings["model"],
         input=_make_prompt(question, history, context),
+        generation_config={
+            "thinking_level": "low",
+            "max_output_tokens": 768,
+        },
         store=False,
     )
     answer = (getattr(interaction, "output_text", None) or "").strip()

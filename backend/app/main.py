@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .schemas import AnomalyRequest, ChatRequest, ForecastRequest
 from .services.anomaly import analyze_anomalies
-from .services.chat import calculate
+from .services.chat import calculate, classify_fast_path
 from .services.forecast import forecast_series
 from .services.gemini import build_dataset_context, generate_gemini_answer, gemini_settings
 from .services.ocr import extract_document
@@ -80,8 +80,34 @@ async def chat(request: ChatRequest):
     if len(request.datasets) > 30:
         raise HTTPException(status_code=413, detail="The assistant accepts up to 30 datasets per question. Select a date or dataset to narrow the context.")
 
+    fast_path = classify_fast_path(request.question)
+    if fast_path == "greeting":
+        return {
+            "ok": True,
+            "answer": "Hello! 👋 I’m BizMind AI. Ask me about your uploaded business data, sales, inventory, transactions or anomalies.",
+            "provider": "local",
+            "aiMode": "instant",
+            "sourceDatasetId": request.activeDatasetId,
+            "sourceDate": None,
+            "steps": ["Recognized a greeting; no external AI request was needed"],
+        }
+    if fast_path == "help":
+        return {
+            "ok": True,
+            "answer": "I can calculate dataset totals and rankings, compare products or categories, check mapped stock and transaction fields, explain available anomaly results, and help interpret business trends. Upload and select a dataset to get data-backed answers.",
+            "provider": "local",
+            "aiMode": "instant",
+            "sourceDatasetId": request.activeDatasetId,
+            "sourceDate": None,
+            "steps": ["Returned the built-in capability guide"],
+        }
+
     payload = request.model_dump()
     calculated = calculate(payload)
+    if fast_path == "calculation":
+        calculated.update({"provider": "python", "aiMode": "deterministic_fast"})
+        return calculated
+
     settings = gemini_settings()
     if not settings["configured"]:
         calculated.update({

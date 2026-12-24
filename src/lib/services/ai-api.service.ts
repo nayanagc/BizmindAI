@@ -134,7 +134,7 @@ export async function askPythonAssistant(question: string, workspaceId: string, 
     .filter((dataset) => dataset.workspaceId === workspaceId && dataset.rawRows?.length)
     .slice(0, 30)
     .map(serializableDataset);
-  const safeHistory = history.slice(-8).map((message) => ({ role: message.role, content: message.content.slice(0, 1200) }));
+  const safeHistory = history.slice(-4).map((message) => ({ role: message.role, content: message.content.slice(0, 500) }));
   return postJson<PythonChatResult>("/api/chat", { workspaceId, question, activeDatasetId: activeDatasetId ?? null, datasets: serialized, history: safeHistory }, API_TIMEOUTS.chat);
 }
 

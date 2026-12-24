@@ -6,6 +6,42 @@ from typing import Any
 
 import pandas as pd
 
+_FAST_GREETING_RE = re.compile(
+    r"^(?:hi|hello|hey|hiya|good morning|good afternoon|good evening|"
+    r"thanks|thank you|thank you so much|how are you)(?: there)?[.!?,\s]*$",
+    re.IGNORECASE,
+)
+_FAST_HELP_RE = re.compile(
+    r"^(?:what can you do|how can you help|what do you do|help|show help)[.!?\s]*$",
+    re.IGNORECASE,
+)
+_FAST_DATA_PATTERNS = (
+    re.compile(r"\b(columns|fields|headers)\b", re.I),
+    re.compile(r"\bhow many (rows|records|entries)\b", re.I),
+    re.compile(r"\b(item|product)\b.*\b(sold|sales|sale)\b.*\b(most|highest|top)\b|\b(which|what)\b.*\b(item|product)\b.*\b(sold|sales|sale)\b", re.I),
+    re.compile(r"\b(sales percentage|percentage sold|sold percentage)\b", re.I),
+    re.compile(r"\bstudent\b.*\b(highest|top|most)\b.*\b(percentage|marks|score)\b|\b(student|marks|score)\b.*\bpercentage\b", re.I),
+    re.compile(r"\b(disease|patient|case)\b.*\b(more|most|highest|top|percentage|share)\b|\b(more|most|highest)\b.*\b(cases|disease)\b", re.I),
+    re.compile(r"\b(transaction|payment|money|amount|bank)\b.*\b(most|highest|largest|biggest|maximum)\b|\b(most|highest|largest|biggest)\b.*\b(transaction|payment|money|amount|bank)\b", re.I),
+    re.compile(r"\b(remaining stock|stock left|stock balance|how much stock|inventory balance)\b", re.I),
+    re.compile(r"\b(weather|climate|condition)\b.*\b(place|city|location)\b|\b(place|city|location)\b.*\b(weather|climate|condition)\b", re.I),
+    re.compile(r"\b(which|what)\b.*\b(highest|most|top|maximum|greatest|best)\b", re.I),
+    re.compile(r"\b(total|sum)\b.*\b(sales|revenue|expense|amount|quantity|stock)\b", re.I),
+)
+
+def classify_fast_path(question: str) -> str | None:
+    """Classify requests that should not incur a generative-model round trip."""
+    text = re.sub(r"\s+", " ", str(question or "").strip())
+    if not text:
+        return None
+    if _FAST_GREETING_RE.fullmatch(text):
+        return "greeting"
+    if _FAST_HELP_RE.fullmatch(text):
+        return "help"
+    if any(pattern.search(text) for pattern in _FAST_DATA_PATTERNS):
+        return "calculation"
+    return None
+
 
 def norm(value: Any) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[_-]+", " ", str(value or "").strip().lower()))
