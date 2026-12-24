@@ -1,179 +1,227 @@
 # BizMind AI
+### AI-Powered Business Intelligence and Anomaly Detection Platform for SMEs
 
-**An SME-focused business intelligence, financial risk detection and decision-support platform for Indian small and medium businesses.**
+**Understand your data. Detect irregularities. Make informed decisions.**
 
-BizMind AI helps an SME owner upload business records, define what the columns mean, analyse the records, inspect unusual patterns, and ask questions that are calculated from the uploaded data.
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Visit%20BizMind%20AI-blue?style=for-the-badge)](https://bizmindai-seven.vercel.app/)
+[![GitHub](https://img.shields.io/badge/GitHub-Source%20Code-black?style=for-the-badge&logo=github)](https://github.com/nayanagc/BizmindAI)
 
-## Current local architecture
+## Overview
+
+BizMind AI is a web-based business intelligence platform designed to help Small and Medium-Sized Enterprises (SMEs) organize, analyse and understand their business data.
+
+Businesses often maintain sales records, invoices, purchase details, inventory information and other operational data across multiple spreadsheets and documents. Analysing this scattered information manually makes it difficult to identify trends, detect unusual activities and make informed decisions.
+
+BizMind AI addresses these challenges through flexible dataset uploads, interactive dashboards, hybrid anomaly detection, Gemini-powered conversational analysis and baseline forecasting.
+
+## Key Features
+
+- **Flexible Dataset Upload:** Upload CSV and Excel datasets with reusable dataset types, descriptions and column mappings.
+- **Business Intelligence Dashboard:** Generate dataset-specific summaries, key metrics and interactive visualizations.
+- **Hybrid Anomaly Detection:** Identify potentially unusual records using business rules, statistical techniques and machine learning.
+- **Gemini AI Assistant:** Ask natural-language questions and receive explanations based on Python-generated analytical results.
+- **Baseline Forecasting:** Estimate future monthly values using Linear Regression when sufficient historical data is available.
+- **Document Intelligence:** Extract text from supported PDF and image documents through OCR when Tesseract is installed.
+- **Local Data Persistence:** Store workspace and dataset information using browser-based IndexedDB.
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Frontend | React.js, TypeScript |
+| Application Framework | TanStack Start |
+| Build Tool | Vite |
+| Styling | Tailwind CSS, Radix UI |
+| Charts | Recharts |
+| Spreadsheet Processing | SheetJS (xlsx) |
+| Backend | Python, FastAPI, Uvicorn |
+| Data Processing | Pandas, NumPy |
+| Machine Learning | Scikit-learn |
+| Generative AI | Google Gemini Developer API |
+| Anomaly Detection | Isolation Forest, IQR, MAD, Rule-Based Detection |
+| Forecasting | Linear Regression |
+| OCR | Tesseract OCR, pytesseract |
+| PDF Processing | PyMuPDF |
+| Image Processing | Pillow |
+| Storage | IndexedDB |
+| Deployment | Vercel |
+| Version Control | Git, GitHub |
+
+## Anomaly Detection Techniques
+
+BizMind AI combines multiple techniques rather than relying on a single algorithm.
+
+| Technique | Purpose |
+|---|---|
+| Rule-Based Detection | Identifies duplicate invoices, inventory inconsistencies, vendor billing deviations, self-approval patterns and configured split-payment conditions. |
+| Interquartile Range (IQR) | Identifies extreme numerical values. |
+| Median Absolute Deviation (MAD) | Identifies unusual values using a robust statistical measure. |
+| Isolation Forest | Detects unusual patterns across numerical features using unsupervised machine learning. |
+
+An anomaly indicates a potentially unusual pattern that may require investigation; it is not automatic proof of fraud.
+
+## System Architecture
 
 ```text
-React + TypeScript UI
-        |
-        +---- IndexedDB (the only persistent application/business data store)
-        |
-        +---- Python FastAPI (local, stateless processing service)
-                  |-- Gemini Developer API (optional, API key configured server-side)
-                  |-- Pandas / NumPy calculations
-                  |-- rule-based anomaly checks + Isolation Forest
-                  |-- baseline time-series forecasting
-                  |-- Tesseract OCR (when installed on the machine)
+             User
+              |
+              v
+     React + TypeScript
+          Frontend
+              |
+              v
+      TanStack API Routes
+              |
+              v
+        Python FastAPI
+              |
+       ----------------
+       |       |      |
+       v       v      v
+     Pandas  ML    Gemini API
+     NumPy   Models
+       |       |      |
+       ----------------
+              |
+              v
+       Analytical Results
+              |
+              v
+     Dashboard and AI Assistant
+
+        IndexedDB
+   Browser-side persistence
 ```
 
-- **IndexedDB is the source of truth** for local users, workspaces, datasets, mappings, analysis and conversations.
-- FastAPI receives data from the browser for processing and returns results. It does not write the business records to a second database.
-- The demo workspace is separate from real local workspaces.
-- No Lovable Cloud, Supabase, Firebase, MongoDB or PostgreSQL integration is required.
-- This is a local-first prototype. IndexedDB data belongs to the browser profile on that device; it is not cloud sync or production-grade multi-device authentication.
+## How It Works
 
-## Requirements
+1. Users upload business datasets through the application.
+2. They select or create a dataset type and provide its description.
+3. Relevant columns are mapped according to the dataset structure.
+4. Dataset information is persisted locally using IndexedDB.
+5. Python performs calculations, statistical analysis and anomaly detection.
+6. Gemini helps interpret natural-language questions and explain analytical results.
+7. The dashboard presents relevant metrics, visualizations and insights.
 
-- Node.js 20.19+ or 22.12+ recommended for the Vite 8 toolchain.
-- Python 3.11+ recommended.
-- Tesseract OCR executable is optional; install it separately and add it to `PATH` to enable image/PDF OCR.
-- Windows, macOS or Linux.
+## Supported Use Cases
 
-## Run locally
+- **Retail:** Product-wise sales, inventory analysis and remaining stock.
+- **Education:** Student performance and subject-wise percentage analysis.
+- **Healthcare:** Disease and case distribution analysis.
+- **Banking:** Transaction analysis and unusual-value detection.
+- **Weather:** Weather-condition and location-based comparisons.
 
-Run the frontend and Python service in **two separate terminals**. On Windows, you can also launch `start_frontend_windows.bat` and `start_backend_windows.bat` from the extracted project folder.
+The available analysis depends on the columns and records provided in each dataset.
 
-### Terminal 1 — Frontend
+## Getting Started
 
-From the project root:
+### Prerequisites
+
+- Node.js 20.19+ or 22.12+
+- Python 3.11+
+- npm
+- Google Gemini Developer API key for generative AI features
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/nayanagc/BizmindAI.git
+cd BizmindAI
+```
+
+### 2. Install frontend dependencies
 
 ```bash
 npm install
-npm run dev
 ```
 
-Open the localhost URL printed by Vite (normally `http://localhost:5173`).
+### 3. Set up the Python backend
 
-### Terminal 2 — Python FastAPI service
-
-From the project root:
-
-**Windows PowerShell:**
-
-```powershell
+```bash
 cd backend
 py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-If PowerShell blocks activation, use this for the current terminal only:
+For Windows PowerShell:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
 ```
 
-**macOS / Linux:**
+Install dependencies:
 
 ```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-After installing the backend dependencies and activating its virtual environment, you can also start it from the project root with `npm run backend:dev`.
-
-Check the service:
-
-- Health through the frontend proxy: `http://localhost:5173/api/health`
-- Direct backend health: `http://127.0.0.1:8000/health`
-- Interactive API docs: `http://127.0.0.1:8000/docs`
-
-The browser calls same-origin routes (`/api/anomaly`, `/api/chat`, `/api/forecast`, `/api/upload`, `/api/health`). The TanStack server forwards those requests to FastAPI, so the browser does not call port 8000 directly and does not depend on CORS. The server-side FastAPI URL defaults to `http://127.0.0.1:8000`. To change it, create `.env.local` in the project root:
-
-```env
-BIZMIND_AI_SERVICE_URL=http://127.0.0.1:8000
-```
-
-Restart the frontend after changing this value.
-
-## Optional Gemini AI Assistant setup
-
-To enable natural-language Gemini replies, create a key in [Google AI Studio](https://aistudio.google.com/apikey), then from the `backend` folder run:
+Create the environment file:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Edit `backend/.env` and fill in:
+Configure the following variables in `backend/.env`:
 
 ```env
-GEMINI_API_KEY=your_key_here
+GEMINI_API_KEY=YOUR_GEMINI_API_KEY
 BIZMIND_GEMINI_MODEL=gemini-4-hydrogen
 BIZMIND_GEMINI_DATA_CONSENT=true
 ```
 
-Restart the FastAPI terminal. Verify `gemini_assistant: true` at `http://localhost:5173/api/health`.
+Never commit your actual API key to GitHub.
 
-**Privacy warning:** Google currently states that content submitted on its Gemini API free tier may be used to improve Google products. Use synthetic/demo data while prototyping. Do not send confidential SME, customer, employee, financial, or medical data through the free tier. The Gemini API has usage limits; check the live AI Studio rate-limit dashboard. This integration sends the user question and aggregate-only dataset statistics, not raw dataset rows. The API key remains on the Python backend. `store=false` disables Interactions API request storage, but it does not override the provider's usage terms.
+### 4. Start the backend
 
-## First-run workflow
-
-1. Create a local account or enter the separate demo workspace.
-2. A real account starts with an empty workspace; Demo intentionally has sample records.
-3. Open **Upload Center** and choose the report/data date.
-4. Upload CSV, XLS, XLSX, PDF or an image.
-5. Select or create a workspace-specific dataset type and describe its meaning.
-6. Map the category and any relevant date, quantity, amount, sales, purchase, remaining-stock, vendor, customer, invoice, debit/credit or approval columns.
-7. For school-style marks data, select the subject columns. If you map **Maximum marks / denominator**, it means the total maximum across the selected subjects.
-8. Validate, save and run analysis. The original upload and the structured rows are retained in IndexedDB.
-9. Open Dashboard, choose the report date and view **All datasets** or a specific dataset. Each dataset has its own metrics and charts; unrelated datasets are not merged into one metric.
-10. Run/inspect anomaly analysis and use the assistant to ask questions about the actual stored rows and date.
-
-## What is genuinely implemented in this prototype
-
-- IndexedDB persistence for local user/workspace state and uploaded datasets.
-- Separate Demo and real-user workspace initialization.
-- Date-wise upload calendar populated from saved datasets.
-- Reusable dataset-type descriptions and column mappings.
-- CSV/XLS/XLSX parsing and structured row storage; export of actual data.
-- PDF/image OCR through Tesseract when installed; OCR results are drafts and require human review.
-- Dataset-specific category summaries and dashboard charts.
-- Python deterministic assistant calculations for supported question patterns, sourced from the uploaded rows.
-- Optional Gemini conversational layer (Google Gen AI SDK / Interactions API) that explains verified Python results and discusses aggregate-only dataset summaries; API key remains server-side.
-- Rule checks for duplicate rows/invoices, inventory inconsistencies, some vendor billing deviations, self-approval when audit columns exist, configured split-payment thresholds, robust numeric outliers and Isolation Forest where enough numeric data is available.
-- Anomaly count, normal count, anomaly rate and per-category anomaly-rate breakdown.
-- Baseline linear monthly forecasting when at least three distinct monthly observations exist.
-
-## Current limitations — do not present these as completed features
-
-- User accounts are browser-local prototype accounts, not secure production authentication. The locally generated token is not a server-verified JWT.
-- RAG retrieval and vector database integration, and LangGraph multi-agent orchestration are **not implemented**. When Gemini is configured, it provides natural-language interpretation based on aggregate context; Python remains responsible for calculations. When Gemini is not configured or unavailable, the deterministic assistant remains active.
-- OCR depends on a separately installed Tesseract executable. OCR field extraction is a draft and is not a guarantee of correct invoice interpretation.
-- Vendor inflation checks require enough comparable history; split-transaction checks require a user-specified approval threshold and mapped vendor/date/amount columns.
-- Employee activity monitoring requires real application audit logs. This version can detect a mapped creator/approver self-approval pattern, but does not monitor operating-system logins or infer intent.
-- Bank reconciliation, WhatsApp/n8n automation, advanced seasonal forecasting and credit scoring are planned, not completed.
-- The application has no cross-device sync or shared cloud workspace. Clearing browser site data can delete local IndexedDB data; export/backup should be added before production use.
-
-## Tests
-
-From the project root, create/activate the backend virtual environment and install `backend/requirements.txt`, then run:
+From the backend directory:
 
 ```bash
-cd backend
-python -m unittest discover -s tests -v
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-You can also run the same tests from the project root with `npm run backend:test` after activating the backend virtual environment.
+### 5. Start the frontend
 
-The OCR integration test is skipped automatically if the Tesseract executable is not installed.
+Open another terminal in the project root:
 
-## Project documentation
+```bash
+npm run dev
+```
 
-- `docs/PRODUCT_VISION.md` — the full intended product direction.
-- `docs/WORKING_PROTOTYPE_STATUS.md` — implemented vs planned functionality.
-- `docs/ARCHITECTURE_AND_ACCEPTANCE.md` — technical decisions and testable requirements.
-- `docs/LOCAL_API_CONNECTION_FIX.md` — same-origin API proxy and calendar-date troubleshooting.
+Open the application at:
 
-### Bank statement interpretation
+`http://localhost:5173`
 
-When both Debit and Credit columns are mapped, the category chart compares the absolute transaction value per narration/category using the larger non-zero side on each row. The dashboard labels totals as **Total Credits** and **Total Debits** and does not present a bank-statement net movement as a business profit or financial-health score.
+## Project Links
+
+- **Live Application:** https://bizmindai-seven.vercel.app/
+- **GitHub Repository:** https://github.com/nayanagc/BizmindAI
+
+## Current Implementation and Limitations
+
+BizMind AI is an evolving working prototype.
+
+- Business data is persisted in browser-side IndexedDB rather than a shared cloud database.
+- The conversational assistant combines Python-based calculations with Gemini-generated explanations.
+- Forecasting currently uses baseline Linear Regression.
+- OCR requires the Tesseract executable to be installed and configured.
+- Production-grade server-side authentication, RAG, vector database retrieval, LangGraph agents, automated bank reconciliation and advanced forecasting are future enhancements.
+
+## Future Enhancements
+
+- Retrieval-Augmented Generation (RAG) for document-based question answering.
+- LangGraph-based intelligent workflows.
+- Advanced forecasting and predictive analytics.
+- Automated invoice and bank statement reconciliation.
+- Expanded document intelligence and validation.
+- Production-grade authentication and secure multi-user deployment.
+
+## Project Status
+
+**Working prototype with a live Vercel deployment.**
+
+Developed as a final-year engineering project to explore practical applications of business intelligence, machine learning and generative AI.
+
+---
+
+**BizMind AI — Understand your data. Detect irregularities. Make informed decisions.**
