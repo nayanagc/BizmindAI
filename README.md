@@ -222,6 +222,31 @@ BizMind AI is an evolving working prototype.
 
 Developed as a final-year engineering project to explore practical applications of business intelligence, machine learning and generative AI.
 
+             GitHub
+               |
+               v
+             Vercel
+               |
+       TanStack Start
+        React + TS
+               |
+       ----------------
+       |              |
+       v              v
+    IndexedDB     API Routes
+                      |
+                      v
+                  FastAPI
+                      |
+          -----------------------
+          |          |          |
+          v          v          v
+        Pandas    Scikit-learn Gemini API
+          |
+          v
+     Data Analysis
+
+     
 ---
 
 **BizMind AI — Understand your data. Detect irregularities. Make informed decisions.**
